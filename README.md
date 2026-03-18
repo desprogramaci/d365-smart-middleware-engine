@@ -56,6 +56,16 @@ curl.exe -X POST http://localhost:3000/api/v1/process-case `
 -H "Content-Type: application/json" `
 -d '{\"caseId\": \"CAS-555\", \"description\": \"Error critico urgente en mi cuenta\", \"customerId\": \"YONTI-001\"}'
 
+## 🧪 Pruebas de Integración (CURL con Seguridad)
+
+El middleware está protegido. Para realizar pruebas, se debe incluir la `x-api-key` en el header:
+
+```powershell
+curl.exe -X POST http://localhost:3000/api/v1/process-case `
+-H "Content-Type: application/json" `
+-H "x-api-key: D365-SECURE-KEY-2026" `
+-d '{\"caseId\": \"CAS-555\", \"description\": \"Error critico urgente\", \"customerId\": \"YONTI-001\"}'
+
 🧐 Resultado esperado:
 El sistema procesará la descripción con IA y devolverá una instrucción de enrutamiento:
 
