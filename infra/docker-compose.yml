@@ -1,0 +1,52 @@
+version: "3.8"
+
+services:
+  # Servicio 1: El Middleware (Tu API en Node.js)
+  # Este servicio actúa como el puente entre Dynamics 365 y otros sistemas.
+  middleware-api:
+    container_name: d365-middleware-api
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.api
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+      - PORT=3000
+      - D365_ORG_URL=https://tu-ambiente.crm.dynamics.com
+    volumes:
+      - ../src/integration-api:/usr/src/app
+      - /usr/src/app/node_modules
+    networks:
+      - d365-network
+    restart: always
+
+  # Servicio 2: El Mock System (Simulador de ERP o Banco)
+  # Sirve para demostrar que tu código de Dynamics puede consultar datos externos.
+  external-system-mock:
+    image: node:18-slim
+    container_name: external-system-mock
+    working_dir: /usr/src/app
+    command: >
+      node -e "const http = require('http'); 
+      http.createServer((req, res) => {
+        res.writeHead(200, {'Content-Type': 'application/json'});
+        res.end(JSON.stringify({ status: 'VIP', balance: 5000, active: true, source: 'Legacy-ERP' }));
+      }).listen(8080, () => console.log('Mock ERP Ready on 8080'));"
+    ports:
+      - "8081:8080"
+    networks:
+      - d365-network
+  ai-service:
+    build:
+      context: ../
+      dockerfile: ./infra/Dockerfile.ai # Crearemos este archivo ahora
+    container_name: d365-ai-service
+    networks:
+      - d365-network
+    ports:
+      - "3001:3001"
+
+networks:
+  d365-network:
+    driver: bridge

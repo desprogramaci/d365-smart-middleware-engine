@@ -1,0 +1,5 @@
+FROM node:18-alpine
+WORKDIR /usr/src/app
+COPY src/external-system-mock/server.js .
+EXPOSE 8081
+CMD ["node", "server.js"]
