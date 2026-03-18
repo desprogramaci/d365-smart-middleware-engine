@@ -6,6 +6,19 @@ const PORT = 3000;
 // Middleware para procesar JSON de Dynamics 365
 app.use(express.json());
 
+// Definimos una clave simple (En prod iría en un .env)
+const API_KEY = "D365-SECURE-KEY-2026";
+
+// Middleware de seguridad
+app.use((req, res, next) => {
+    const clientKey = req.headers['x-api-key'];
+    if (clientKey && clientKey === API_KEY) {
+        next(); // La clave es correcta, adelante
+    } else {
+        res.status(401).json({ error: "No autorizado. Falta x-api-key válida." });
+    }
+});
+
 /**
  * RUTA BASE: Verificación de estado del Middleware
  */
